@@ -201,12 +201,6 @@ async function api(request, env, url) {
   return error("Endpoint tidak ditemukan.", 404);
 }
 
-async function unzipRaw(bytes) {
-  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
-  return new Uint8Array(await new Response(stream).arrayBuffer());
-}
-function zip16(bytes, offset) { return bytes[offset] | (bytes[offset + 1] << 8); }
-function zip32(bytes, offset) { return (bytes[offset] | (bytes[offset + 1] << 8) | (bytes[offset + 2] << 16) | (bytes[offset + 3] << 24)) >>> 0; }
 function toBase64(bytes) {
   let out = "";
   for (let i = 0; i < bytes.length; i += 0x6000) out += String.fromCharCode(...bytes.subarray(i, Math.min(i + 0x6000, bytes.length)));
@@ -215,61 +209,24 @@ function toBase64(bytes) {
 async function ensureAssets(env) {
   const marker = await env.DB.prepare("SELECT setting_value FROM app_settings WHERE setting_key='static_assets_loaded'").first();
   if (marker?.setting_value === "1") return;
-  const archiveUrl = env.BALIS_ASSET_ARCHIVE_URL;
-  if (!archiveUrl) throw new Error("BALIS_ASSET_ARCHIVE_URL is missing");
-  const response = await fetch(archiveUrl);
-  if (!response.ok) throw new Error("Build archive fetch failed: " + response.status);
-  const zip = new Uint8Array(await response.arrayBuffer());
-  let eocd = -1;
-  for (let i = zip.length - 22; i >= Math.max(0, zip.length - 65558); i--) {
-    if (zip32(zip, i) === 0x06054b50) { eocd = i; break; }
-  }
-  if (eocd < 0) throw new Error("Build archive is not a valid ZIP");
-  const entries = zip16(zip, eocd + 10);
-  let position = zip32(zip, eocd + 16);
-  const wanted = new Set([
-    "client/index.html",
-    "client/favicon.svg",
-    "client/manifest.webmanifest",
-    "client/sw.js",
-    "client/assets/index-neLWqLbZ.js.gz",
-    "client/assets/index-qZCFYC_E.css.gz"
-  ]);
+  const base = "https://raw.githubusercontent.com/aryaandrayugabali01-hue/bacaria/balis-assets/";
+  const files = [
+    ["index.html", "/index.html", "text/html"],
+    ["favicon.svg", "/favicon.svg", "image/svg+xml"],
+    ["manifest.webmanifest", "/manifest.webmanifest", "application/manifest+json"],
+    ["sw.js", "/sw.js", "text/javascript"],
+    ["assets/index-neLWqLbZ.js.gz", "/assets/index-neLWqLbZ.js.gz", "text/javascript+gzip"],
+    ["assets/index-qZCFYC_E.css.gz", "/assets/index-qZCFYC_E.css.gz", "text/css+gzip"]
+  ];
   const statements = [env.DB.prepare("DELETE FROM static_assets")];
-  let imported = 0;
-  for (let n = 0; n < entries; n++) {
-    if (zip32(zip, position) !== 0x02014b50) throw new Error("Invalid ZIP central directory");
-    const method = zip16(zip, position + 10);
-    const compressedSize = zip32(zip, position + 20);
-    const nameLength = zip16(zip, position + 28);
-    const extraLength = zip16(zip, position + 30);
-    const commentLength = zip16(zip, position + 32);
-    const localOffset = zip32(zip, position + 42);
-    const name = new TextDecoder().decode(zip.subarray(position + 46, position + 46 + nameLength));
-    position += 46 + nameLength + extraLength + commentLength;
-    if (!wanted.has(name)) continue;
-    const localNameLength = zip16(zip, localOffset + 26);
-    const localExtraLength = zip16(zip, localOffset + 28);
-    const dataStart = localOffset + 30 + localNameLength + localExtraLength;
-    const compressed = zip.subarray(dataStart, dataStart + compressedSize);
-    let raw;
-    if (method === 0) raw = compressed;
-    else if (method === 8) raw = await unzipRaw(compressed);
-    else throw new Error("Unsupported ZIP compression method: " + method);
-    const path = "/" + name.slice("client/".length);
-    const b64 = toBase64(raw);
-    const mime = name.endsWith(".html") ? "text/html" :
-      name.endsWith(".svg") ? "image/svg+xml" :
-      name.endsWith(".webmanifest") ? "application/manifest+json" :
-      name.endsWith(".js") ? "text/javascript" :
-      name.endsWith(".js.gz") ? "text/javascript+gzip" :
-      name.endsWith(".css.gz") ? "text/css+gzip" : "application/octet-stream";
+  for (const [file, path, mime] of files) {
+    const response = await fetch(base + file, { cf: { cacheTtl: 300, cacheEverything: true } });
+    if (!response.ok) throw new Error("BALIS asset fetch failed for " + file + ": " + response.status);
+    const b64 = toBase64(new Uint8Array(await response.arrayBuffer()));
     for (let i = 0, index = 0; i < b64.length; i += 8000, index++) {
       statements.push(env.DB.prepare("INSERT INTO static_assets(path,chunk_index,chunk_data,mime_type) VALUES (?,?,?,?)").bind(path, index, b64.slice(i, i + 8000), mime));
     }
-    imported++;
   }
-  if (imported !== wanted.size) throw new Error("ZIP missing expected BALIS assets: " + imported + "/" + wanted.size);
   statements.push(env.DB.prepare("INSERT INTO app_settings(setting_key,setting_value,updated_at) VALUES ('static_assets_loaded','1',datetime('now')) ON CONFLICT(setting_key) DO UPDATE SET setting_value='1',updated_at=datetime('now')"));
   await env.DB.batch(statements);
 }
