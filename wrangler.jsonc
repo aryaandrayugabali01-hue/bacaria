@@ -12,7 +12,7 @@
     {
       "binding": "DB",
       "database_name": "balis-db",
-      "database_id": "00000000-0000-0000-0000-000000000001",
+      "database_id": "ae7a6eeb-47d4-4c79-941b-bf3da1c7044d",
       "migrations_dir": "migrations"
     }
   ]
