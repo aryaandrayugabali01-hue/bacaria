@@ -1,4 +1,4 @@
-# BacaRia architecture and implementation boundaries
+# BALIS architecture and implementation boundaries
 
 ## Request path
 
@@ -16,6 +16,10 @@
 - `src/App.tsx`: navigation and page-level flows.
 - `worker`: auth, ownership checks, progress, writing-attempt, and basic admin endpoints.
 - `migrations`: relational schema, indexes, foreign keys, and starter seed data.
+
+## Learning model
+
+BALIS has two core learning pillars: BACA and TULIS. Games are categorized as practice activities that reinforce one of these skills, not as a third curriculum pillar.
 
 ## D1 entities
 

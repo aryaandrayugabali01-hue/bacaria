@@ -1,6 +1,6 @@
-# BacaRia API (MVP)
+# BALIS API (MVP)
 
-All endpoints are same-origin under `/api`. JSON responses use `{ data: ... }`; errors use `{ error: "..." }`.
+All endpoints are same-origin under `/api`. JSON responses use `{ data: ... }`; errors use `{ error: "..." }`. BALIS exposes two core learning pillars: `baca` and `tulis`. Games are support activities mapped to one of those skills.
 
 | Method | Path | Access | Purpose |
 |---|---|---|---|

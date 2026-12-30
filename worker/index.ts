@@ -82,7 +82,7 @@ async function requireChild(c: Context<Env>, childId: string) {
 api.get('/health', async (c) => {
   try {
     await c.env.DB.prepare('SELECT 1').first();
-    return c.json({ data: { status: 'ok', database: 'connected', app: 'BacaRia API' } });
+    return c.json({ data: { status: 'ok', database: 'connected', app: 'BALIS API' } });
   } catch {
     return c.json({ error: 'Database D1 belum tersedia. Terapkan migrasi terlebih dahulu.' }, 503);
   }
@@ -260,7 +260,7 @@ api.post('/admin/lessons', async (c) => {
   const pillar = String(body.pillar || 'baca');
   const level = Math.round(Number(body.level || 1));
   const status = String(body.status || 'draft');
-  if (title.length < 2 || title.length > 100 || !['baca','tulis','bermain'].includes(pillar) || level < 1 || level > 10 || !['draft','published','archived'].includes(status)) {
+  if (title.length < 2 || title.length > 100 || !['baca','tulis'].includes(pillar) || level < 1 || level > 10 || !['draft','published','archived'].includes(status)) {
     return c.json({ error: 'Data materi belum valid.' }, 400);
   }
   const id = newId();
@@ -286,7 +286,7 @@ api.get('/admin/summary', async (c) => {
 app.route('/api', api);
 app.notFound((c) => c.json({ error: 'Endpoint tidak ditemukan.' }, 404));
 app.onError((error, c) => {
-  console.error('BacaRia API error:', error);
+  console.error('BALIS API error:', error);
   return c.json({ error: 'Terjadi kesalahan pada server. Coba lagi sebentar.' }, 500);
 });
 

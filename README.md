@@ -1,47 +1,51 @@
-# BacaRia
+# BALIS — Baca Tulis
 
-**Belajar Baca, Tulis, dan Bermain Jadi Petualangan Menyenangkan!**
+**Belajar membaca dan menulis lewat petualangan yang menyenangkan.**
 
-BacaRia is a mobile-first Indonesian literacy-learning MVP for early readers. Its three learning pillars are connected: a child meets a letter or word in reading, practises its shape in the touch-writing studio, then reinforces it in a game or illustrated story.
+BALIS adalah aplikasi belajar literasi Bahasa Indonesia untuk anak. Dua kemampuan intinya adalah **BACA** dan **TULIS**. Permainan, cerita, audio, ilustrasi, dan hadiah menjadi cara anak berlatih dan menguatkan kedua kemampuan tersebut, bukan pilar belajar yang berdiri sendiri.
 
-## Product scope in this MVP
+## Pengalaman inti
 
-- Visual public landing page, child-facing home dashboard, and two modes: belajar sendiri and belajar bersama orang tua. The landing page introduces the three pillars and both learning modes; payment/pricing checkout remains outside this MVP.
-- Reading: A–Z, open syllables, everyday vocabulary, sentence practice, audio prompts, and short illustrated stories.
-- Writing: finger/stylus canvas with Lihat, Dengarkan, Ikuti, and Mandiri stages; guide trails for A/B/C/M/S; pen colours, undo, clear, repeat, and a tolerant path-coverage score. The score measures trace coverage, not handwriting recognition.
-- Play: 12 interactive activities, including listen-and-pick, letter hunt, letter tap, picture-word matching, syllable ordering, word building, missing letters, sentence ordering, tracing, drawing, word-start writing, and colour play.
-- Parent accounts, child profiles, separate reading/writing/game activity progress, and basic lesson CMS for admin users.
-- Hono API on Cloudflare Workers, Cloudflare D1 migration, hashed passwords, opaque server-side sessions, and owner-scoped child/progress/writing records.
-- PWA shell and local guest progress, with a queued sync for signed-in progress when the connection returns.
+- Dua mode: anak belajar mandiri dengan panduan suara Piko, atau belajar bersama orang tua.
+- BACA: pengenalan bunyi dan huruf A–Z, suku kata terbuka, kata sehari-hari, latihan kalimat, dan cerita pendek.
+- TULIS: latihan gerak jari, menelusuri huruf, menulis huruf, suku kata, kata, dan persiapan menulis kalimat.
+- Studio Menulis dengan kanvas sentuh/stylus, tahapan Lihat, Dengarkan, Ikuti, dan Mandiri, warna pena, undo, bersihkan, dan penilaian cakupan jalur.
+- 12 permainan penguatan yang terhubung ke BACA atau TULIS.
+- Progress BACA, TULIS, dan latihan permainan disimpan terpisah.
+- Dashboard orang tua, profil anak, dan CMS dasar untuk mengelola materi.
+- Hono API pada Cloudflare Workers, skema Cloudflare D1, password hashing, session opaque, dan pemeriksaan kepemilikan data anak.
+- PWA shell, progres tamu lokal, serta antrean sinkronisasi progres saat koneksi kembali.
 
-## Technology
+Penilaian Studio Menulis mengukur kecocokan jalur/jejak, bukan pengenalan tulisan tangan cerdas. Saat ini jalur goresan visual tersedia untuk A, B, C, M, dan S.
+
+## Teknologi
 
 - React 19 + TypeScript + Vite
-- Tailwind CSS 4 (Vite plugin) and a small custom component stylesheet
-- Hono on Cloudflare Workers
+- Tailwind CSS 4
+- Hono pada Cloudflare Workers
 - Cloudflare D1
-- Cloudflare Workers Static Assets through the Cloudflare Vite plugin
-- HTML Canvas and Pointer Events for the writing studio
+- Cloudflare Workers Static Assets melalui Cloudflare Vite plugin
+- HTML Canvas dan Pointer Events untuk Studio Menulis
 
-## Run locally
+## Menjalankan lokal
 
-Requirements: Node.js 22+, npm, and a Cloudflare account for a live D1 database.
+Persyaratan: Node.js 22+, npm, dan akun Cloudflare untuk database live.
 
 ```bash
 npm install
-npx wrangler d1 create bacaria-db
+npx wrangler d1 create balis-db
 ```
 
-Copy the returned D1 database UUID into `wrangler.jsonc` at `d1_databases[0].database_id`, then run:
+Salin UUID D1 yang dikembalikan ke `wrangler.jsonc` pada `d1_databases[0].database_id`, kemudian:
 
 ```bash
 npm run db:local
 npm run dev
 ```
 
-Open the local Vite URL printed by the command. The D1 local migration is independent of remote/production data.
+Buka URL lokal Vite yang ditampilkan di terminal. Migrasi D1 lokal tidak mengubah database remote/produksi.
 
-## Verify
+## Verifikasi
 
 ```bash
 npm run typecheck
@@ -49,50 +53,50 @@ npm test
 npm run build
 ```
 
-A GitHub Actions workflow runs the same three checks on pushes and pull requests to `main`.
+GitHub Actions menjalankan tiga pemeriksaan yang sama setiap push dan pull request ke `main`.
 
-## Cloudflare deployment setup
+## Konfigurasi deployment Cloudflare
 
-1. Create a D1 database named `bacaria-db` and set its UUID in `wrangler.jsonc`.
-2. Apply the schema to the intended environment: `npm run db:remote`.
-3. Set the Worker variables/secrets in Cloudflare and run `npm run deploy` only after CI and the environment checks pass.
+1. Buat database D1 bernama `balis-db` dan isi UUID-nya ke `wrangler.jsonc`.
+2. Terapkan schema ke environment yang dimaksud: `npm run db:remote`.
+3. Atur variable/secret Worker di Cloudflare, kemudian jalankan `npm run deploy` setelah CI dan environment lolos pemeriksaan.
 
-`APP_ENV=production` is configured in `wrangler.jsonc`. `SESSION_TTL_DAYS` is optional and defaults to 30. There are no payment-provider credentials in frontend code or in `.env.example`.
+`APP_ENV=production` telah dikonfigurasi di `wrangler.jsonc`. `SESSION_TTL_DAYS` opsional dan default-nya 30 hari. Tidak ada kredensial payment gateway pada frontend atau `.env.example`.
 
-### Promote the first administrator
+### Menjadikan akun pertama sebagai admin
 
-Public sign-up always creates a `parent` role. After an owner verifies the account email, promote the account manually through a protected Cloudflare D1 operation:
+Pendaftaran publik selalu menghasilkan role `parent`. Setelah pemilik memverifikasi akun, naikkan role secara manual melalui operasi D1 yang terlindungi:
 
 ```sql
 UPDATE users SET role = 'admin' WHERE email = 'verified-admin@example.com';
 ```
 
-Do not expose public admin registration.
+Jangan membuka pendaftaran admin publik.
 
-## Content and audio
+## Konten dan audio
 
-The initial migration seeds the alphabet, syllable rows, vocabulary, sentences, stories, story questions, games, rewards, levels, categories, and settings. The starter admin CMS currently creates and lists lesson records only.
+Migrasi awal menyiapkan alfabet, suku kata, kosakata, kalimat, cerita, pertanyaan cerita, permainan, reward, level, kategori, dan pengaturan. CMS awal saat ini hanya membuat serta menampilkan record materi pelajaran.
 
-Audio prompts use a registered audio URL from `media_assets` when available. Until recorded Indonesian voice files are uploaded and registered, the browser Indonesian speech synthesis is a fallback, not a substitute for a curated audio library. The Cloudflare R2 binding/upload workflow is not wired in this MVP.
+Audio memakai URL rekaman yang didaftarkan di `media_assets` jika tersedia. Sebelum rekaman suara Bahasa Indonesia diunggah dan didaftarkan, browser speech synthesis hanya menjadi fallback. Workflow unggah/binding Cloudflare R2 belum dipasang.
 
-## Offline behavior
+## Mode offline
 
-The PWA caches the app shell and successfully fetched same-origin scripts, styles, images, and navigation responses. Guest progress is kept locally; signed-in progress can be queued and sent when the browser comes back online. This is a starter offline mode, not a full downloadable content pack or a guaranteed offline story/audio library. The app needs one successful online visit before its shell cache is populated.
+PWA menyimpan app shell dan aset same-origin yang berhasil dimuat. Progres tamu tersimpan secara lokal; progres akun dapat masuk antrean sinkronisasi saat online kembali. Ini adalah fondasi offline, belum berupa paket kurikulum lengkap yang dapat diunduh atau jaminan seluruh cerita/audio tersedia offline. Aplikasi memerlukan satu kunjungan online agar cache shell terisi.
 
-## Known MVP gaps before a public child-facing launch
+## Batas MVP sebelum peluncuran publik untuk anak
 
-- QRIS checkout, signed callback verification, payment idempotency, and automatic subscription activation are **not implemented**. The database entities are present only as a foundation.
-- Email verification, password-reset flow, account/data deletion UI, formal consent/privacy-policy versioning, and a dedicated legal review are not implemented.
-- There is no server-side anti-cheat/session challenge for learning scores yet; client-reported progress is validated for ownership and range but is not an authoritative assessment.
-- The admin CMS does not yet edit lesson steps, audio/image assets, writing stroke templates, story content, or game logic.
-- Only A/B/C/M/S have visual tracing paths in the current canvas. The broader alphabet's full stroke-order dataset is not yet authored.
-- Browser speech synthesis varies by device and installed Indonesian voices. Curated recorded audio is required for consistent child guidance.
-- Offline cache currently covers app shell and fetched assets, not a managed offline curriculum bundle with conflict-aware per-event sync.
-- The UI is not yet formally usability-tested with children, accessibility-audited, or independently security-audited.
+- QRIS checkout, verifikasi callback bertanda tangan, idempotency pembayaran, dan aktivasi paket otomatis **belum diterapkan**. Entitas database baru disiapkan sebagai fondasi.
+- Verifikasi email, reset password, UI penghapusan akun/data, versioning persetujuan/privacy policy, serta tinjauan legal belum diterapkan.
+- Belum ada anti-cheat/session challenge di server untuk skor pembelajaran; progres dari client divalidasi kepemilikan dan rentangnya, tetapi bukan asesmen yang otoritatif.
+- CMS admin belum mengedit langkah pelajaran, media audio/gambar, template jalur goresan, cerita, atau logika permainan.
+- Data jalur goresan visual belum lengkap untuk seluruh alfabet.
+- Kualitas speech synthesis browser berbeda antarperangkat dan voice Bahasa Indonesia yang terpasang. Rekaman audio kurasi diperlukan untuk instruksi yang konsisten.
+- Cache offline belum menjadi paket kurikulum terkelola dengan sinkronisasi konflik per peristiwa.
+- UI belum diuji kegunaan formal bersama anak, belum diaudit aksesibilitas, dan belum melalui audit keamanan independen.
 
-## Data safety notes
+## Catatan keamanan data
 
-- Passwords are never stored in plaintext; PBKDF2-SHA-256 hashes with random salts are used.
-- The browser stores only an opaque session cookie (`HttpOnly`, `SameSite=Lax`, `Secure` outside development); its hash is stored in D1.
-- Child records, progress, and writing attempts are scoped to the signed-in parent in API queries.
-- This is a development MVP, not a declaration of compliance or production readiness for children's personal data.
+- Password tidak pernah disimpan dalam plaintext; PBKDF2-SHA-256 memakai salt acak.
+- Browser hanya menyimpan cookie sesi opaque (`HttpOnly`, `SameSite=Lax`, `Secure` di luar development); hash token sesi disimpan di D1.
+- Record anak, progres, dan percobaan menulis dibatasi ke akun orang tua pemiliknya pada query API.
+- Ini adalah development MVP, bukan pernyataan kepatuhan atau kesiapan produksi untuk data pribadi anak.

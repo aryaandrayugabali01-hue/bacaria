@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { games, initialProgress, isWordBuilt, letters, normalizeWord, syllableRows, wordCards } from './content';
 
-describe('BacaRia learning content', () => {
+describe('BALIS learning content', () => {
   it('provides a complete A-Z letter set without duplicates', () => {
     expect(letters).toHaveLength(26);
     expect(new Set(letters.map((letter) => letter.letter)).size).toBe(26);
@@ -17,6 +17,9 @@ describe('BacaRia learning content', () => {
   it('uses unique words with matching syllable combinations', () => {
     expect(new Set(wordCards.map((word) => word.plain)).size).toBe(wordCards.length);
     expect(wordCards.find((word) => word.plain === 'BUKU')?.syllables.join('')).toBe('BUKU');
+  });
+  it('classifies every game as practice for reading or writing', () => {
+    expect(games.every((game) => game.pillar === 'baca' || game.pillar === 'tulis')).toBe(true);
   });
   it('includes at least eight distinct game mechanics', () => {
     expect(games.length).toBeGreaterThanOrEqual(8);

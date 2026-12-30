@@ -1,11 +1,18 @@
 {
-  "name": "BacaRia — Belajar Baca, Tulis, dan Bermain",
-  "short_name": "BacaRia",
+  "name": "BALIS — Baca Tulis Anak",
+  "short_name": "BALIS",
   "lang": "id-ID",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#fffaf2",
   "theme_color": "#fffaf2",
-  "description": "Petualangan belajar yang ceria untuk anak Indonesia.",
-  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+  "description": "Aplikasi belajar membaca dan menulis untuk anak Indonesia.",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }

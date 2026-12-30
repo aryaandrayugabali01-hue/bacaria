@@ -1,5 +1,5 @@
 {
-  "name": "bacaria",
+  "name": "balis",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -8,8 +8,8 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "deploy": "npm run build && wrangler deploy",
-    "db:local": "wrangler d1 migrations apply bacaria-db --local",
-    "db:remote": "wrangler d1 migrations apply bacaria-db --remote",
+    "db:local": "wrangler d1 migrations apply balis-db --local",
+    "db:remote": "wrangler d1 migrations apply balis-db --remote",
     "test": "vitest run",
     "typecheck": "tsc -b --pretty false"
   },

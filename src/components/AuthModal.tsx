@@ -36,7 +36,7 @@ export default function AuthModal({ onClose, onAuth }: Props) {
           <label><span>Kata sandi</span><div className="field-wrap"><Lock size={18}/><input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Minimal 8 karakter" autoComplete={tab === 'register' ? 'new-password' : 'current-password'} required minLength={8}/></div></label>
           {tab === 'register' && <label className="consent-check"><input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} required/><span>Saya orang tua/wali anak dan menyetujui penyimpanan profil serta perkembangan belajarnya.</span></label>}
           {error && <div className="form-error" role="alert">{error}</div>}
-          <button className="primary-button full-width" disabled={busy || (tab === 'register' && !consent)}>{busy ? 'Memproses...' : tab === 'register' ? 'Buat akun orang tua' : 'Masuk ke BacaRia'}</button>
+          <button className="primary-button full-width" disabled={busy || (tab === 'register' && !consent)}>{busy ? 'Memproses...' : tab === 'register' ? 'Buat akun orang tua' : 'Masuk ke BALIS'}</button>
         </form>
         <p className="auth-footnote">Dengan mendaftar, orang tua menyetujui pengelolaan profil anak dan data perkembangan belajar.</p>
       </div>

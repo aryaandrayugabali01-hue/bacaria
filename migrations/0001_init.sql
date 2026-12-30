@@ -45,7 +45,7 @@ CREATE TABLE content_categories (
 );
 CREATE TABLE learning_levels (
   id TEXT PRIMARY KEY,
-  pillar TEXT NOT NULL CHECK (pillar IN ('baca','tulis','bermain')),
+  pillar TEXT NOT NULL CHECK (pillar IN ('baca','tulis')),
   level_number INTEGER NOT NULL,
   title TEXT NOT NULL,
   description TEXT NOT NULL DEFAULT '',
@@ -58,7 +58,7 @@ CREATE TABLE lessons (
   level_id TEXT REFERENCES learning_levels(id) ON DELETE SET NULL,
   title TEXT NOT NULL,
   objective TEXT NOT NULL DEFAULT '',
-  pillar TEXT NOT NULL CHECK (pillar IN ('baca','tulis','bermain')),
+  pillar TEXT NOT NULL CHECK (pillar IN ('baca','tulis')),
   level_number INTEGER NOT NULL DEFAULT 1,
   instruction TEXT NOT NULL DEFAULT '',
   image_asset_id TEXT,
@@ -150,7 +150,7 @@ CREATE TABLE games (
   id TEXT PRIMARY KEY,
   title TEXT NOT NULL,
   description TEXT NOT NULL DEFAULT '',
-  pillar TEXT NOT NULL CHECK (pillar IN ('baca','tulis','bermain')),
+  pillar TEXT NOT NULL CHECK (pillar IN ('baca','tulis')),
   mechanic TEXT NOT NULL,
   level_number INTEGER NOT NULL DEFAULT 1,
   config_json TEXT NOT NULL DEFAULT '{}',
@@ -273,7 +273,7 @@ CREATE INDEX idx_question_attempts_child ON question_attempts(child_id, created_
 CREATE TABLE learning_sessions (
   id TEXT PRIMARY KEY,
   child_id TEXT NOT NULL REFERENCES child_profiles(id) ON DELETE CASCADE,
-  pillar TEXT NOT NULL CHECK (pillar IN ('baca','tulis','bermain')),
+  pillar TEXT NOT NULL CHECK (pillar IN ('baca','tulis')),
   activity_id TEXT,
   started_at TEXT NOT NULL DEFAULT (datetime('now')),
   ended_at TEXT,
@@ -337,7 +337,7 @@ CREATE TABLE admin_activity_logs (
 CREATE INDEX idx_admin_logs_created ON admin_activity_logs(created_at);
 
 INSERT INTO content_categories (id,name,slug,sort_order) VALUES
-('cat-reading','Baca','baca',1),('cat-writing','Tulis','tulis',2),('cat-play','Bermain','bermain',3);
+('cat-reading','Baca','baca',1),('cat-writing','Tulis','tulis',2);
 INSERT INTO learning_levels (id,pillar,level_number,title,description,sort_order) VALUES
 ('read-1','baca',1,'Kenal Bunyi','Mengenal dan membedakan bunyi.',1),
 ('read-2','baca',2,'Taman Huruf','Mengenal huruf dan bunyinya.',2),
@@ -345,7 +345,7 @@ INSERT INTO learning_levels (id,pillar,level_number,title,description,sort_order
 ('read-4','baca',4,'Desa Kata','Membaca kata sehari-hari.',4),
 ('write-1','tulis',1,'Jari Hebat','Melatih koordinasi dan pola.',1),
 ('write-2','tulis',2,'Jejak Huruf','Menulis huruf kapital dan kecil.',2),
-('play-1','bermain',1,'Taman Bermain','Belajar melalui permainan.',1);
+;
 INSERT INTO letters (id,letter,lowercase,letter_name,phoneme,example_word,example_emoji,sort_order) VALUES
 ('letter-a','A','a','A','a','AYAM','🐔',1),('letter-b','B','b','BE','b','BOLA','⚽',2),('letter-c','C','c','CE','c','CICAK','🦎',3),('letter-d','D','d','DE','d','DADU','🎲',4),('letter-e','E','e','E','e','ELANG','🦅',5),('letter-f','F','f','EF','f','FOTO','📷',6),('letter-g','G','g','GE','g','GAJAH','🐘',7),('letter-h','H','h','HA','h','HATI','❤️',8),('letter-i','I','i','I','i','IKAN','🐟',9),('letter-j','J','j','JE','j','JERUK','🍊',10),('letter-k','K','k','KA','k','KUCING','🐱',11),('letter-l','L','l','EL','l','LILIN','🕯️',12),('letter-m','M','m','EM','m','MATA','👀',13),('letter-n','N','n','EN','n','NASI','🍚',14),('letter-o','O','o','O','o','OBAT','🧴',15),('letter-p','P','p','PE','p','PISANG','🍌',16),('letter-q','Q','q','KI','q','QURAN','📖',17),('letter-r','R','r','ER','r','ROTI','🍞',18),('letter-s','S','s','ES','s','SAPI','🐮',19),('letter-t','T','t','TE','t','TOPI','🧢',20),('letter-u','U','u','U','u','ULAR','🐍',21),('letter-v','V','v','VE','v','VAS','🏺',22),('letter-w','W','w','WE','w','WAJAN','🍳',23),('letter-x','X','x','EKS','ks','XILOFON','🎼',24),('letter-y','Y','y','YE','y','YOYO','🪀',25),('letter-z','Z','z','ZET','z','ZEBRA','🦓',26);
 INSERT INTO vocabulary (id,word,syllable_break,meaning,emoji,difficulty) VALUES
@@ -388,4 +388,4 @@ INSERT INTO story_questions (id,story_id,question,options_json,answer_key,sort_o
 INSERT INTO rewards (id,reward_type,title,description,points_required) VALUES
 ('star-1','sticker','Bintang Ceria','Untuk setiap usaha belajar.',1),('badge-1','badge','Penjelajah Huruf','Selesaikan tiga aktivitas huruf.',3),('badge-2','badge','Jago Menulis','Selesaikan tiga latihan menulis.',5);
 INSERT INTO app_settings (setting_key,setting_value) VALUES
-('free_child_profile_limit','1'),('premium_enabled','false'),('app_name','BacaRia');
+('free_child_profile_limit','1'),('premium_enabled','false'),('app_name','BALIS');

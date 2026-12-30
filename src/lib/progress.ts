@@ -1,10 +1,26 @@
 import { api } from './api';
 import type { SkillKey } from '../data/content';
-const LOCAL_KEY = 'bacaria-progress-v1';
-const QUEUE_KEY = 'bacaria-progress-queue-v1';
+const LOCAL_KEY = 'balis-progress-v1';
+const QUEUE_KEY = 'balis-progress-queue-v1';
+const LEGACY_LOCAL_KEY = 'bacaria-progress-v1';
+const LEGACY_QUEUE_KEY = 'bacaria-progress-queue-v1';
+
+function migrateLegacyStorage() {
+  try {
+    if (!localStorage.getItem(LOCAL_KEY)) {
+      const legacyProgress = localStorage.getItem(LEGACY_LOCAL_KEY);
+      if (legacyProgress) localStorage.setItem(LOCAL_KEY, legacyProgress);
+    }
+    if (!localStorage.getItem(QUEUE_KEY)) {
+      const legacyQueue = localStorage.getItem(LEGACY_QUEUE_KEY);
+      if (legacyQueue) localStorage.setItem(QUEUE_KEY, legacyQueue);
+    }
+  } catch { /* Storage may be unavailable in a restricted browser context. */ }
+}
 export type ProgressSnapshot = Partial<Record<SkillKey, number>>;
 
 export function getLocalProgress(scope = 'guest'): ProgressSnapshot {
+  migrateLegacyStorage();
   try { return JSON.parse(localStorage.getItem(`${LOCAL_KEY}:${scope}`) || '{}') as ProgressSnapshot; }
   catch { return {}; }
 }
@@ -24,6 +40,7 @@ export async function recordProgress(childId: string | null, skillKey: SkillKey,
 }
 
 export async function syncProgressQueue() {
+  migrateLegacyStorage();
   if (!navigator.onLine) return;
   const queue = JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]') as Array<{ childId: string; skillKey: SkillKey; mastery: number; completed: number }>;
   if (!queue.length) return;

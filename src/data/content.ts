@@ -1,4 +1,4 @@
-export type Pillar = 'baca' | 'tulis' | 'bermain';
+export type Pillar = 'baca' | 'tulis';
 export type SkillKey = 'sounds' | 'letters' | 'syllables' | 'words' | 'sentences' | 'stories' | 'motor' | 'writeLetters' | 'writeSyllables' | 'writeWords' | 'writeSentences' | 'games';
 
 export const letters = [
