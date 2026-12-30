@@ -273,7 +273,8 @@ async function ensureAssets(env) {
   statements.push(env.DB.prepare("INSERT INTO app_settings(setting_key,setting_value,updated_at) VALUES ('static_assets_loaded','1',datetime('now')) ON CONFLICT(setting_key) DO UPDATE SET setting_value='1',updated_at=datetime('now')"));
   await env.DB.batch(statements);
 }
-async function staticFile(path, env, method) {\n  await ensureAssets(env);
+async function staticFile(path, env, method) {
+  await ensureAssets(env);
   const mapping = {
     "/": ["/index.html", "text/html; charset=utf-8", false],
     "/index.html": ["/index.html", "text/html; charset=utf-8", false],
@@ -304,7 +305,11 @@ async function staticFile(path, env, method) {\n  await ensureAssets(env);
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (url.pathname === "/__bootstrap") {\n      try { await ensureAssets(env); return json({ data: { loaded: true } }); }\n      catch (err) { console.error("BALIS asset bootstrap error", err); return error("Gagal menyiapkan aset aplikasi.", 503); }\n    }\n    if (url.pathname.startsWith("/api/")) {
+    if (url.pathname === "/__bootstrap") {
+      try { await ensureAssets(env); return json({ data: { loaded: true } }); }
+      catch (err) { console.error("BALIS asset bootstrap error", err); return error("Gagal menyiapkan aset aplikasi.", 503); }
+    }
+    if (url.pathname.startsWith("/api/")) {
       const headers = { "X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY", "Referrer-Policy": "strict-origin-when-cross-origin" };
       try {
         const response = await api(request, env, url);
