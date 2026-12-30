@@ -344,8 +344,8 @@ INSERT INTO learning_levels (id,pillar,level_number,title,description,sort_order
 ('read-3','baca',3,'Hutan Suku Kata','Merangkai suku kata terbuka.',3),
 ('read-4','baca',4,'Desa Kata','Membaca kata sehari-hari.',4),
 ('write-1','tulis',1,'Jari Hebat','Melatih koordinasi dan pola.',1),
-('write-2','tulis',2,'Jejak Huruf','Menulis huruf kapital dan kecil.',2),
-;
+('write-2','tulis',2,'Jejak Huruf','Menulis huruf kapital dan kecil.',2);
+
 INSERT INTO letters (id,letter,lowercase,letter_name,phoneme,example_word,example_emoji,sort_order) VALUES
 ('letter-a','A','a','A','a','AYAM','🐔',1),('letter-b','B','b','BE','b','BOLA','⚽',2),('letter-c','C','c','CE','c','CICAK','🦎',3),('letter-d','D','d','DE','d','DADU','🎲',4),('letter-e','E','e','E','e','ELANG','🦅',5),('letter-f','F','f','EF','f','FOTO','📷',6),('letter-g','G','g','GE','g','GAJAH','🐘',7),('letter-h','H','h','HA','h','HATI','❤️',8),('letter-i','I','i','I','i','IKAN','🐟',9),('letter-j','J','j','JE','j','JERUK','🍊',10),('letter-k','K','k','KA','k','KUCING','🐱',11),('letter-l','L','l','EL','l','LILIN','🕯️',12),('letter-m','M','m','EM','m','MATA','👀',13),('letter-n','N','n','EN','n','NASI','🍚',14),('letter-o','O','o','O','o','OBAT','🧴',15),('letter-p','P','p','PE','p','PISANG','🍌',16),('letter-q','Q','q','KI','q','QURAN','📖',17),('letter-r','R','r','ER','r','ROTI','🍞',18),('letter-s','S','s','ES','s','SAPI','🐮',19),('letter-t','T','t','TE','t','TOPI','🧢',20),('letter-u','U','u','U','u','ULAR','🐍',21),('letter-v','V','v','VE','v','VAS','🏺',22),('letter-w','W','w','WE','w','WAJAN','🍳',23),('letter-x','X','x','EKS','ks','XILOFON','🎼',24),('letter-y','Y','y','YE','y','YOYO','🪀',25),('letter-z','Z','z','ZET','z','ZEBRA','🦓',26);
 INSERT INTO vocabulary (id,word,syllable_break,meaning,emoji,difficulty) VALUES
