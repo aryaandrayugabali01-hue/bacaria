@@ -9,10 +9,10 @@ copyFileSync(workerFile, pagesWorkerFile);
 
 const assetsDirectory = 'dist/client/assets';
 for (const file of readdirSync(assetsDirectory)) {
-  if (!/\\.(js|css)$/.test(file)) continue;
-  const source = readFileSync(`${assetsDirectory}/${file}`);
+  if (!/\.(js|css)$/.test(file)) continue;
+  const source = readFileSync(assetsDirectory + '/' + file);
   const compressed = gzipSync(source, { level: 9 });
-  writeFileSync(`${assetsDirectory}/${file}.gz`, compressed);
-  console.log(`Gzipped ${file}: ${source.length} -> ${compressed.length} bytes`);
+  writeFileSync(assetsDirectory + '/' + file + '.gz', compressed);
+  console.log('Gzipped ' + file + ': ' + source.length + ' -> ' + compressed.length + ' bytes');
 }
-console.log(`Prepared Cloudflare Pages advanced-mode Worker: ${pagesWorkerFile}`);
+console.log('Prepared Cloudflare Pages advanced-mode Worker: ' + pagesWorkerFile);
