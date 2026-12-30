@@ -3,6 +3,7 @@ import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 
 type Bindings = {
   DB: D1Database;
+  ASSETS: { fetch(request: Request): Promise<Response> };
   SESSION_TTL_DAYS?: string;
 };
 type Variables = { user: { id: string; email: string; displayName: string; role: 'parent' | 'admin' } | null };
@@ -113,7 +114,7 @@ api.post('/auth/register', async (c) => {
   const passwordHash = await hashPassword(password);
   await c.env.DB.batch([
     c.env.DB.prepare('INSERT INTO users (id,email,password_hash,display_name,role) VALUES (?,?,?,?,?)').bind(id, email, passwordHash, displayName, role),
-    c.env.DB.prepare('INSERT INTO parent_accounts (user_id,display_name,consent_at) VALUES (?,?,datetime(\'now\'))').bind(id, displayName),
+    c.env.DB.prepare("INSERT INTO parent_accounts (user_id,display_name,consent_at) VALUES (?,?,datetime('now'))").bind(id, displayName),
   ]);
   const token = encodeHex(crypto.getRandomValues(new Uint8Array(32)));
   const tokenHash = await digest(token);
@@ -174,7 +175,7 @@ api.post('/children', async (c) => {
   const subscription = await c.env.DB.prepare("SELECT id FROM subscriptions WHERE user_id = ? AND status = 'active' AND ends_at > datetime('now') LIMIT 1").bind(user.id).first();
   if (!subscription && Number(count?.total || 0) >= Number(max?.setting_value || 1)) return c.json({ error: 'Paket gratis memiliki batas satu profil anak.' }, 403);
   const ageBand = body.ageBand ? String(body.ageBand) : null;
-  if (ageBand && !['3-4','5-6','7-8'].includes(ageBand)) return c.json({ error: 'Kelompok usia belum valid.' }, 400);
+  if (ageBand && !['3-4', '5-6', '7-8'].includes(ageBand)) return c.json({ error: 'Kelompok usia belum valid.' }, 400);
   const id = newId();
   const avatar = String(body.avatar || '🐻').slice(0, 12);
   await c.env.DB.prepare('INSERT INTO child_profiles (id,parent_user_id,nickname,avatar,age_band) VALUES (?,?,?,?,?)')
@@ -196,7 +197,7 @@ api.post('/progress', async (c) => {
   const childId = String(body.childId || '');
   const access = await requireChild(c, childId);
   if ('error' in access) return c.json({ error: access.error }, access.status);
-  const validSkills = new Set(['sounds','letters','syllables','words','sentences','stories','motor','writeLetters','writeSyllables','writeWords','writeSentences','games']);
+  const validSkills = new Set(['sounds', 'letters', 'syllables', 'words', 'sentences', 'stories', 'motor', 'writeLetters', 'writeSyllables', 'writeWords', 'writeSentences', 'games']);
   if (!validSkills.has(String(body.skillKey))) return c.json({ error: 'Keterampilan tidak dikenal.' }, 400);
   const mastery = Math.round(Number(body.mastery));
   const completedRaw = Number(body.completed ?? 1);
@@ -234,7 +235,7 @@ api.post('/writing-attempts', async (c) => {
   if (!target || !Number.isFinite(score)) return c.json({ error: 'Data latihan menulis tidak valid.' }, 400);
   const strokes = Array.isArray(body.strokes) ? body.strokes.slice(0, 80) : [];
   const drawingJson = JSON.stringify({ strokes });
-  if (drawingJson.length > 180_000) return c.json({ error: 'Data gambar terlalu besar.' }, 413);
+  if (drawingJson.length > 180000) return c.json({ error: 'Data gambar terlalu besar.' }, 413);
   await c.env.DB.prepare(`INSERT INTO writing_attempts (id,child_id,target,trace_score,coverage_score,stroke_order_score,completed,drawing_json)
     VALUES (?,?,?,?,?,?,1,?)`)
     .bind(newId(), childId, target, score, score, 0, drawingJson).run();
@@ -260,7 +261,7 @@ api.post('/admin/lessons', async (c) => {
   const pillar = String(body.pillar || 'baca');
   const level = Math.round(Number(body.level || 1));
   const status = String(body.status || 'draft');
-  if (title.length < 2 || title.length > 100 || !['baca','tulis'].includes(pillar) || level < 1 || level > 10 || !['draft','published','archived'].includes(status)) {
+  if (title.length < 2 || title.length > 100 || !['baca', 'tulis'].includes(pillar) || level < 1 || level > 10 || !['draft', 'published', 'archived'].includes(status)) {
     return c.json({ error: 'Data materi belum valid.' }, 400);
   }
   const id = newId();
@@ -284,7 +285,10 @@ api.get('/admin/summary', async (c) => {
 });
 
 app.route('/api', api);
-app.notFound((c) => c.json({ error: 'Endpoint tidak ditemukan.' }, 404));
+app.notFound((c) => {
+  if (c.req.path.startsWith('/api/')) return c.json({ error: 'Endpoint tidak ditemukan.' }, 404);
+  return c.env.ASSETS.fetch(c.req.raw);
+});
 app.onError((error, c) => {
   console.error('BALIS API error:', error);
   return c.json({ error: 'Terjadi kesalahan pada server. Coba lagi sebentar.' }, 500);
