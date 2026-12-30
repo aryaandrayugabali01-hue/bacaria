@@ -49,7 +49,7 @@ jobs:
           const envType = 'type Env = { Bindings: Bindings; Variables: Variables };\n';
           if (!worker.includes(envType)) throw new Error('Worker Env patch anchor missing');
           worker = worker.replace(envType, envType + "\nasync function safeJson<T>(request: Request): Promise<T> {\n  try { return await request.json() as T; }\n  catch { return {} as T; }\n}\n");
-          worker = worker.replace(/c\\.req\\.json<([^>]+)>\\(\\)\\.catch\\(\\(\\) => \\(\\{\\}\\)\\)/g, 'safeJson<$1>(c.req.raw)');
+          worker = worker.replace(/c\.req\.json<([^>]+)>\(\)\.catch\(\(\) => \(\{\}\)\)/g, 'safeJson<$1>(c.req.raw)');
           if ((worker.match(/safeJson</g) || []).length !== 7) throw new Error('Expected all six JSON request handlers to be hardened');
           fs.writeFileSync(workerPath, worker);
           replaceOnce('.github/workflows/ci.yml',
