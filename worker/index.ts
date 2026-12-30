@@ -285,8 +285,25 @@ api.get('/admin/summary', async (c) => {
 });
 
 app.route('/api', api);
-app.notFound((c) => {
+app.notFound(async (c) => {
   if (c.req.path.startsWith('/api/')) return c.json({ error: 'Endpoint tidak ditemukan.' }, 404);
+  if (c.req.method === 'GET' || c.req.method === 'HEAD') {
+    const path = c.req.path;
+    if (/\\.(js|css)$/.test(path)) {
+      const compressedUrl = new URL(`${path}.gz`, c.req.url);
+      const compressed = await c.env.ASSETS.fetch(new Request(compressedUrl, {
+        method: 'GET',
+        headers: c.req.raw.headers,
+      }));
+      if (compressed.ok) {
+        const headers = new Headers(compressed.headers);
+        headers.set('Content-Type', path.endsWith('.css') ? 'text/css; charset=utf-8' : 'text/javascript; charset=utf-8');
+        headers.set('Content-Encoding', 'gzip');
+        headers.set('Cache-Control', 'public, max-age=31536000, immutable');
+        return new Response(c.req.method === 'HEAD' ? null : compressed.body, { status: 200, headers });
+      }
+    }
+  }
   return c.env.ASSETS.fetch(c.req.raw);
 });
 app.onError((error, c) => {
