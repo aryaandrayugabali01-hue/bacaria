@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'bacaria-source.ready'
+      - 'bacaria-source.retry'
 permissions:
   contents: write
 jobs:
