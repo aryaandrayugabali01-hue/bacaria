@@ -22,8 +22,10 @@ jobs:
           printf '%s  %s\n' "$(cat bacaria-source.ready)" "/tmp/bacaria-source.tar.xz" | sha256sum -c -
           xz -dc /tmp/bacaria-source.tar.xz | tar -xf -
           rm -f bacaria-source.b64part-* bacaria-source.ready
+      - name: Install npm stable
+        run: npm install --global npm@latest
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
+        run: npm install --no-audit --no-fund --legacy-peer-deps
       - name: Type check
         run: npm run typecheck
       - name: Unit tests
