@@ -46,7 +46,7 @@ jobs:
             "{writingStages.map((item, index) =>");
           replaceOnce('src/data/content.test.ts',
             "    expect(initialProgress.words).not.toBe(initialProgress.writeWords);",
-            "    expect(Object.hasOwn(initialProgress, 'words')).toBe(true);\\n    expect(Object.hasOwn(initialProgress, 'writeWords')).toBe(true);\\n    expect(initialProgress.words).toBe(0);\\n    expect(initialProgress.writeWords).toBe(0);");
+            "    expect(Object.hasOwn(initialProgress, 'words')).toBe(true);\n    expect(Object.hasOwn(initialProgress, 'writeWords')).toBe(true);\n    expect(initialProgress.words).toBe(0);\n    expect(initialProgress.writeWords).toBe(0);");
           const workerPath = 'worker/index.ts';
           let worker = fs.readFileSync(workerPath, 'utf8');
           const envType = 'type Env = { Bindings: Bindings; Variables: Variables };\n';
