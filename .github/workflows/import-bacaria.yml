@@ -23,6 +23,8 @@ jobs:
           printf '%s  %s\n' "$(cat bacaria-source.ready)" "/tmp/bacaria-source.tar.xz" | sha256sum -c -
           xz -dc /tmp/bacaria-source.tar.xz | tar -xf -
           rm -f bacaria-source.b64part-* bacaria-source.ready
+      - name: Align Cloudflare worker types
+        run: node -e "const fs=require('node:fs');const p=JSON.parse(fs.readFileSync('package.json','utf8'));p.devDependencies['@cloudflare/workers-types']='^5.20261227.1';fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\\n')"
       - name: Install npm stable
         run: npm install --global npm@latest
       - name: Install dependencies
