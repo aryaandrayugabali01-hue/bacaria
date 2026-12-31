@@ -62,6 +62,7 @@ GitHub Actions menjalankan typecheck, unit test, build verification, API smoke t
 - Pages project: `balis`; production branch: `main`; build output: `dist/client` dengan `_worker.js` untuk Advanced Mode.
 - Worker source of truth: `worker/index.ts`. File `dist/client/_worker.js` dibuat otomatis oleh proses build dan bukan implementasi sumber kedua.
 - Preview Pages menggunakan D1 staging `balis-staging-db`; production tetap menggunakan D1 `balis-db`.
+- Branch `balis-assets` adalah snapshot aset hasil build generasi sebelumnya. Ia bukan sumber kode aplikasi, API, atau Worker; pipeline baru tidak menerbitkan aplikasi ke branch tersebut. Branch historis dipertahankan sementara sebagai arsip.
 - CI membutuhkan repository secret `CLOUDFLARE_API_TOKEN` dengan hak Pages deployment dan D1 edit pada akun `zaindodi`.
 - Pipeline membangun satu artefak, menguji artefak lokal, mengirim artefak yang sama ke Preview, lalu menguji API, autentikasi staging dan visual Admin.
 - Production release hanya berjalan dari `main` lewat `workflow_dispatch` dengan konfirmasi eksplisit, backup D1 tervalidasi, pemeriksaan kompatibilitas skema, serta GitHub Environment `production`.
