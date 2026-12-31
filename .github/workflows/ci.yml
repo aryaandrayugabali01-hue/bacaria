@@ -53,23 +53,22 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Apply D1 migrations to isolated local staging state
         run: npx wrangler d1 migrations apply balis-db --local --persist-to .wrangler/ci-state
-      - name: Start Pages Worker locally with staging-only D1 namespace
+      - name: Start generated Worker locally with its built static assets
         shell: bash
         run: |
           set -euo pipefail
-          nohup npx wrangler pages dev dist/client \
-            --d1 "DB=$BALIS_PRODUCTION_D1_ID" \
+          nohup npx wrangler dev --config dist/worker/wrangler.json \
             --ip 127.0.0.1 \
             --port 8788 \
             --persist-to .wrangler/ci-state \
-            --log-level warn > "$RUNNER_TEMP/balis-pages-dev.log" 2>&1 &
+            --log-level warn > "$RUNNER_TEMP/balis-worker-dev.log" 2>&1 &
           for attempt in $(seq 1 40); do
             if curl --fail --silent http://127.0.0.1:8788/api/health >/dev/null; then
               exit 0
             fi
             sleep 2
           done
-          cat "$RUNNER_TEMP/balis-pages-dev.log"
+          cat "$RUNNER_TEMP/balis-worker-dev.log"
           exit 1
       - name: API smoke test without production writes
         run: node scripts/smoke-api.mjs http://127.0.0.1:8788
