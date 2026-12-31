@@ -289,7 +289,7 @@ app.notFound(async (c) => {
   if (c.req.path.startsWith('/api/')) return c.json({ error: 'Endpoint tidak ditemukan.' }, 404);
   if (c.req.method === 'GET' || c.req.method === 'HEAD') {
     const path = c.req.path;
-    if (/\\.(js|css)$/.test(path)) {
+    if (/\.(js|css)$/.test(path)) {
       const compressedUrl = new URL(`${path}.gz`, c.req.url);
       const compressed = await c.env.ASSETS.fetch(new Request(compressedUrl, {
         method: 'GET',
