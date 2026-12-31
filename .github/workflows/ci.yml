@@ -58,7 +58,7 @@ jobs:
         run: |
           set -euo pipefail
           nohup npx wrangler pages dev dist/client \
-            --d1 "DB=$BALIS_STAGING_D1_ID" \
+            --d1 "DB=$BALIS_PRODUCTION_D1_ID" \
             --ip 127.0.0.1 \
             --port 8788 \
             --persist-to .wrangler/ci-state \
