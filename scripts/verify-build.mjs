@@ -10,6 +10,9 @@ const assetsPath = path.join(root, 'assets');
 assert.ok(existsSync(indexPath), 'dist/client/index.html is missing');
 assert.ok(existsSync(workerPath), 'dist/client/_worker.js is missing');
 assert.ok(statSync(workerPath).size > 0, 'Pages Worker artifact is empty');
+const ignorePath = path.join(root, '.assetsignore');
+assert.ok(existsSync(ignorePath), 'Pages .assetsignore is missing');
+assert.match(readFileSync(ignorePath, 'utf8'), /(?:^|\\n)_worker\\.js(?:\\n|$)/, 'Pages .assetsignore must exclude _worker.js from static assets');
 assert.ok(existsSync(assetsPath), 'dist/client/assets is missing');
 
 const html = readFileSync(indexPath, 'utf8');
