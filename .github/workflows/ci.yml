@@ -49,7 +49,7 @@ jobs:
         run: npm run verify:build
       - name: Install pinned Playwright browser
         run: |
-          npm install --no-save --package-lock=false --ignore-scripts playwright@1.66.1
+          npm install --no-save --ignore-scripts --legacy-peer-deps playwright@1.66.1
           npx playwright install --with-deps chromium
       - name: Apply D1 migrations to isolated local staging state
         run: npx wrangler d1 migrations apply "$BALIS_STAGING_D1_ID" --local --persist-to .wrangler/ci-state
@@ -158,7 +158,7 @@ jobs:
       - run: npm ci --legacy-peer-deps
       - name: Install pinned Playwright browser
         run: |
-          npm install --no-save --package-lock=false --ignore-scripts playwright@1.66.1
+          npm install --no-save --ignore-scripts --legacy-peer-deps playwright@1.66.1
           npx playwright install --with-deps chromium
       - name: API smoke test on Pages preview
         run: node scripts/smoke-api.mjs "$BALIS_PREVIEW_URL"
