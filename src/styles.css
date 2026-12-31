@@ -202,7 +202,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid #a897ff; outline-
 .landing-shell { min-height:100vh; overflow:hidden; background:radial-gradient(ellipse at 82% 17%,#f0eaff 0,transparent 32%),linear-gradient(180deg,#fffdf8 0%,#fbf9ff 64%,#fffaf2 100%); color:#423b58; }
 .landing-nav { width:min(1160px,calc(100% - 52px)); height:82px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; }
 .landing-nav-right { display:flex; align-items:center; gap:20px; color:#968fa4; font-size:11px; font-weight:800; }
-.landing-nav-right button { display:flex; align-items:center; gap:8px; padding:10px 14px; border:1px solid #e9e4f0; border-radius:12px; background:#fff; color:#6e5bd0; font-size:11px; font-weight:950; }
+.landing-nav-right button { display:flex; align-items:center; gap:8px; min-height:44px; padding:10px 14px; border:1px solid #e9e4f0; border-radius:12px; background:#fff; color:#6e5bd0; font-size:11px; font-weight:950; }
 .landing-shell main { width:min(1160px,calc(100% - 52px)); margin:0 auto; }
 .landing-hero { min-height:480px; display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:30px; }
 .landing-copy { position:relative; z-index:2; padding:24px 0 30px; }
