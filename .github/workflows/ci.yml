@@ -111,6 +111,8 @@ jobs:
           path: dist/client/
       - name: Require Cloudflare deployment credential
         run: test -n "$CLOUDFLARE_API_TOKEN" || (echo "Repository secret CLOUDFLARE_API_TOKEN is required"; exit 1)
+      - name: Apply managed migrations to remote staging D1
+        run: npx wrangler d1 migrations apply "$BALIS_STAGING_D1_ID" --remote
       - name: Deploy preview and attach the actual source commit SHA
         id: preview
         shell: bash
