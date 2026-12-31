@@ -52,7 +52,7 @@ jobs:
           npm install --no-save --ignore-scripts --legacy-peer-deps playwright@1.66.1
           npx playwright install --with-deps chromium
       - name: Apply D1 migrations to isolated local staging state
-        run: npx wrangler d1 migrations apply "$BALIS_STAGING_D1_ID" --local --persist-to .wrangler/ci-state
+        run: npx wrangler d1 migrations apply balis-db --local --persist-to .wrangler/ci-state
       - name: Start Pages Worker locally with staging-only D1 namespace
         shell: bash
         run: |
@@ -112,7 +112,7 @@ jobs:
       - name: Require Cloudflare deployment credential
         run: test -n "$CLOUDFLARE_API_TOKEN" || (echo "Repository secret CLOUDFLARE_API_TOKEN is required"; exit 1)
       - name: Apply managed migrations to remote staging D1
-        run: npx wrangler d1 migrations apply "$BALIS_STAGING_D1_ID" --remote
+        run: npx wrangler d1 migrations apply balis-staging-db --config wrangler.staging.jsonc --remote
       - name: Deploy preview and attach the actual source commit SHA
         id: preview
         shell: bash
@@ -215,7 +215,7 @@ jobs:
       - name: Adopt the existing production schema as 0001 baseline
         run: node scripts/adopt-production-baseline.mjs
       - name: Apply only pending managed migrations
-        run: npx wrangler d1 migrations apply "$BALIS_PRODUCTION_D1_ID" --remote
+        run: npx wrangler d1 migrations apply balis-db --remote
       - name: Promote the same tested artefact to Pages production
         run: |
           npx wrangler pages deploy dist/client \
