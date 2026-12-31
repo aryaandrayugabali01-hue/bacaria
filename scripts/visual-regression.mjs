@@ -38,12 +38,12 @@ async function capture(page, viewport, screen) {
 async function openTab(page, label) {
   const bottom = page.getByRole('navigation', {name:'Navigasi bawah'});
   if (await bottom.isVisible()) {
-    await bottom.getByRole('button', {name:label, exact:true}).click();
+    await bottom.getByRole('button', {name:label}).click();
     return;
   }
   const primary = page.getByRole('navigation', {name:'Navigasi utama'});
   if (!(await primary.isVisible())) await page.getByRole('button', {name:'Buka menu'}).click();
-  await primary.getByRole('button', {name:label, exact:true}).click();
+  await primary.getByRole('button', {name:label}).click();
 }
 
 async function openParent(page) {
