@@ -125,7 +125,7 @@ jobs:
             --project-name balis \
             --branch "$branch" \
             --commit-hash "$GITHUB_SHA" \
-            --commit-message "BALIS preview candidate $GITHUB_SHA" \\
+            --commit-message "BALIS preview candidate $GITHUB_SHA" \
             --no-bundle
           for attempt in $(seq 1 20); do
             payload=$(curl --fail --silent --show-error \
@@ -220,7 +220,7 @@ jobs:
             --project-name balis \
             --branch main \
             --commit-hash "$GITHUB_SHA" \
-            --commit-message "BALIS production release $GITHUB_SHA" \\
+            --commit-message "BALIS production release $GITHUB_SHA" \
             --no-bundle
       - name: Production API smoke verification
         run: node scripts/smoke-api.mjs https://balis.pages.dev
