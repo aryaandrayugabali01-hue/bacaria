@@ -5,7 +5,7 @@ const preview=(process.argv[2]||process.env.BALIS_PREVIEW_URL||'').replace(/\/$/
 const accountId=process.env.CLOUDFLARE_ACCOUNT_ID;
 const token=process.env.CLOUDFLARE_API_TOKEN;
 const databaseId=process.env.BALIS_STAGING_D1_ID;
-const runId=process.env.GITHUB_RUN_ID||Date.now().toString();
+const runId=`${process.env.GITHUB_RUN_ID||Date.now().toString()}-${process.env.GITHUB_RUN_ATTEMPT||'1'}`;
 assert.ok(preview&&accountId&&token&&databaseId,'Preview URL and staging Cloudflare credentials required');
 
 const email=`balis-ci-${runId}@example.invalid`;
