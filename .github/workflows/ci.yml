@@ -38,7 +38,7 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
       - name: Install exact lockfile dependencies
-        run: npm ci
+        run: npm ci --legacy-peer-deps
       - name: Typecheck
         run: npm run typecheck
       - name: Unit tests
@@ -91,7 +91,7 @@ jobs:
   deploy-preview:
     name: Deploy the exact tested artefact to Pages preview
     needs: [verify]
-    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+    if: (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     outputs:
       preview_url: ${{ steps.preview.outputs.preview_url }}
@@ -104,7 +104,7 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
-      - run: npm ci
+      - run: npm ci --legacy-peer-deps
       - uses: actions/download-artifact@v4
         with:
           name: balis-pages-client-${{ github.sha }}
@@ -153,7 +153,7 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
-      - run: npm ci
+      - run: npm ci --legacy-peer-deps
       - name: Install pinned Playwright browser
         run: |
           npm install --no-save --package-lock=false --ignore-scripts playwright@1.66.1
@@ -198,7 +198,7 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
-      - run: npm ci
+      - run: npm ci --legacy-peer-deps
       - uses: actions/download-artifact@v4
         with:
           name: balis-pages-client-${{ github.sha }}
