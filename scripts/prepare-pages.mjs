@@ -6,7 +6,7 @@ const pagesWorkerFile = 'dist/client/_worker.js';
 
 accessSync(workerFile, constants.R_OK);
 copyFileSync(workerFile, pagesWorkerFile);
-writeFileSync('dist/client/.assetsignore', '_worker.js\\n');
+writeFileSync('dist/client/.assetsignore', '_worker.js\n');
 
 const assetsDirectory = 'dist/client/assets';
 for (const file of readdirSync(assetsDirectory)) {
