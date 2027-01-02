@@ -1,5 +1,6 @@
 import { Hono, type Context } from 'hono';
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
+import { hashPassword, verifyPassword } from './password';
 
 type Bindings = {
   DB: D1Database;
@@ -18,27 +19,10 @@ const api = new Hono<Env>();
 
 const newId = () => crypto.randomUUID();
 const encodeHex = (bytes: Uint8Array) => Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
-const decodeHex = (value: string) => new Uint8Array(value.match(/.{1,2}/g)?.map((part) => Number.parseInt(part, 16)) || []);
 
 async function digest(value: string) {
   const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
   return encodeHex(new Uint8Array(bytes));
-}
-
-async function hashPassword(password: string, salt = encodeHex(crypto.getRandomValues(new Uint8Array(16)))) {
-  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
-  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: decodeHex(salt), iterations: 120_000 }, key, 256);
-  return `${salt}.${encodeHex(new Uint8Array(bits))}`;
-}
-
-async function verifyPassword(password: string, stored: string) {
-  const [salt, expected] = stored.split('.');
-  if (!salt || !expected) return false;
-  const actual = (await hashPassword(password, salt)).split('.')[1];
-  if (actual.length !== expected.length) return false;
-  let mismatch = 0;
-  for (let index = 0; index < actual.length; index += 1) mismatch |= actual.charCodeAt(index) ^ expected.charCodeAt(index);
-  return mismatch === 0;
 }
 
 function cookieOptions(env: Bindings, requestUrl: string) {
@@ -289,7 +273,7 @@ app.notFound(async (c) => {
   if (c.req.path.startsWith('/api/')) return c.json({ error: 'Endpoint tidak ditemukan.' }, 404);
   if (c.req.method === 'GET' || c.req.method === 'HEAD') {
     const path = c.req.path;
-    if (/\\.(js|css)$/.test(path)) {
+    if (/\.(js|css)$/.test(path)) {
       const compressedUrl = new URL(`${path}.gz`, c.req.url);
       const compressed = await c.env.ASSETS.fetch(new Request(compressedUrl, {
         method: 'GET',
